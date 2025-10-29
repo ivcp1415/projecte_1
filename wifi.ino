@@ -27,7 +27,7 @@ ported for sparkfun esp32
 
 #include <WiFi.h>
 
-const char *ssid = "POCO X3 Pro";
+const char *ssid = "POCO_X3_Pro";
 const char *password = "123hola123";
 
 NetworkServer server(80);

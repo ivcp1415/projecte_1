@@ -6,6 +6,7 @@
 
 // The MQTT topics that this device should publish/subscribe
 #define AWS_IOT_SUBSCRIBE_TOPIC "esp32/sub"
+#define AWS_IOT_TOPIC "nfc/tags"
 WiFiClientSecure net = WiFiClientSecure();
 MQTTClient client = MQTTClient(256);
 #define ledPin 32
@@ -66,6 +67,21 @@ void checkAWS() {
   client.loop();
 }
 
-void PublicaTag(String tagID){
+void PublicaTag(String tagID) {
+  // Create JSON document
+  StaticJsonDocument<200> doc;
+  doc["tagId"] = tagID;
+  doc["timestamp"] = millis();
+  
+  // Serialize JSON to string
+  char jsonBuffer[200];
+  serializeJson(doc, jsonBuffer);
+  
+  // Publish to AWS IoT
+  if (client.publish(AWS_IOT_TOPIC, jsonBuffer)) {
+    Serial.println("Tag published to AWS IoT: " + tagID);
+  } else {
+    Serial.println("Failed to publish tag");
+  }
   
 }

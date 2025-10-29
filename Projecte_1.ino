@@ -12,4 +12,5 @@ void loop() {
   checkRFID();
   checkWifi();
   checkAWS();
+  getTag();
 }

@@ -42,6 +42,7 @@ MFRC522::MIFARE_Key key;
 // Init array that will store new NUID 
 byte nuidPICC[4];
 
+String oldTagId = "";
 void setupRFID() { 
   Serial.begin(9600);
   SPI.begin(); // Init SPI bus
@@ -54,6 +55,20 @@ void setupRFID() {
   Serial.println(F("This code scan the MIFARE Classsic NUID."));
   Serial.print(F("Using the following key:"));
   printHex(key.keyByte, MFRC522::MF_KEY_SIZE);
+}
+
+void getTag() {
+  String tagID = "";
+  for (byte i = 0; i < rfid.uid.size; i++) {
+    if (nuidPICC[i] < 0x10) {
+      tagID += "0";
+    }
+    tagID += String(nuidPICC[i], HEX);
+  }
+  if (tagID.isEmpty()) return;
+  if (tagID.equals(oldTagId)) return;
+  PublicaTag(tagID);
+  oldTagId = tagID;
 }
  
 void checkRFID() {

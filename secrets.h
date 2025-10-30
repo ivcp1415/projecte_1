@@ -1,8 +1,8 @@
 #include <pgmspace.h>
 #define SECRET
 #define THINGNAME "ESP32"
-const char WIFI_SSID[] = "POCO_X3_Pro";
-const char WIFI_PASSWORD[] = "123hola123";
+const char WIFI_SSID[] = "iPhone de Vazgen";
+const char WIFI_PASSWORD[] = "Vazgen1234";
 const char AWS_IOT_ENDPOINT[] = "a7xet83wh6a95-ats.iot.us-east-1.amazonaws.com";
 // Amazon Root CA 1
 static const char AWS_CERT_CA[] PROGMEM = R"EOF(

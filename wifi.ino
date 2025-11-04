@@ -27,8 +27,8 @@ ported for sparkfun esp32
 
 #include <WiFi.h>
 
-const char *ssid = "POCO_X3_Pro";
-const char *password = "123hola123";
+const char *ssid = "iPhone de Vazgen";
+const char *password = "Vazgen1234";
 
 NetworkServer server(80);
 

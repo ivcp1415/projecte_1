@@ -80,8 +80,14 @@ void PublicaTag(String tagID) {
   // Publish to AWS IoT
   if (client.publish(AWS_IOT_TOPIC, jsonBuffer)) {
     Serial.println("Tag published to AWS IoT: " + tagID);
+    digitalWrite(led, HIGH);
+    tone(brunzidor, 2500);
+    delay(200);
   } else {
     Serial.println("Failed to publish tag");
   }
   
+  digitalWrite(led,LOW);
+  noTone(brunzidor);
+
 }

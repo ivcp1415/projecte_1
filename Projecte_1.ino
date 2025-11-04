@@ -1,3 +1,5 @@
+int led = 32;
+int brunzidor = 33;
 
 void setup() {
   // put your setup code here, to run once:
@@ -5,6 +7,8 @@ void setup() {
   setupRFID();
   setupWifi();
   setupAWS();
+  pinMode(led, OUTPUT);
+  pinMode(brunzidor, OUTPUT);
 }
 
 void loop() {

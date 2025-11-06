@@ -1,10 +1,12 @@
 from sqlmodel import SQLModel, create_engine, Session, select, delete, update
 from dotenv import load_dotenv
+from fastapi import FastAPI, Depends
+from services import Registre_service
 import os
 
 from starlette.middleware.cors import CORSMiddleware
 
-from models.Product import Product, ProductRequest, ProductResponse, ProductResponsePartial
+# from models.Product import Product, ProductRequest, ProductResponse, ProductResponsePartial
 
 app = FastAPI()
 
@@ -20,11 +22,10 @@ app.add_middleware(
 )
 
 # load environment variable
-load_dotenv()
-
+load_dotenv(dotenv_path=".env")
 # configure db connection by retrieving .env data to create a connection object
-DATABASE_URL = os.getenv("DATABASE_URL")
-engine = create_engine(DATABASE_URL)
+URL = os.getenv("DATABASE_URL")
+engine = create_engine(URL)
 
 # create tables into db by migrating the objects
 SQLModel.metadata.create_all(engine)
@@ -54,3 +55,18 @@ def get_db():
 """
     CRUD REGISTRE
 """
+
+@app.get("/api/registre/alumne/{id}", response_model=list[dict])
+async def read_registre_by_id(id: int, db: Session = Depends(get_db)):
+    result = Registre_service.get_registres_by_id_alumne(id, db)
+    return result
+
+@app.get("/api/registre/professor/{id}", response_model=list[dict])
+async def read_registre_by_professor_id(id: int, db: Session = Depends(get_db)):
+    result = Registre_service.get_registres_by_id_professor(id, db)
+    return result
+
+@app.get("/api/registre/modul/{id}", response_model=list[dict])
+async def read_registre_by_modul_id(id: int, db: Session = Depends(get_db)):
+    result = Registre_service.get_registres_by_id_modul(id, db)
+    return result

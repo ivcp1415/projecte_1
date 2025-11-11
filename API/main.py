@@ -70,3 +70,11 @@ async def read_registre_by_professor_id(id: int, db: Session = Depends(get_db)):
 async def read_registre_by_modul_id(id: int, db: Session = Depends(get_db)):
     result = Registre_service.get_registres_by_id_modul(id, db)
     return result
+
+@app.get("/api/registre", response_model=list[dict])
+async def read_all_registre(db: Session = Depends(get_db)):
+    result = Registre_service.get_registres_all(db)
+    return result
+
+# @app.patch("/api/registre/{id}", response_model=str)
+# async def 

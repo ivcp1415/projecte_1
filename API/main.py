@@ -2,12 +2,13 @@ from typing import List
 
 from fastapi import FastAPI
 from fastapi.params import Depends
-from sqlmodel import SQLModel, create_engine, Session, select
+from sqlmodel import SQLModel, create_engine, Session
 from dotenv import load_dotenv
 import os
 
 from starlette.middleware.cors import CORSMiddleware
 
+from services import Modul_services
 from Models.Modul import Modul
 
 app = FastAPI()
@@ -56,58 +57,38 @@ def get_db():
 
 @app.get("/moduls", response_model=List[Modul])
 def get_moduls(db: Session = Depends(get_db)):
-    stmt = select(Modul)
-    result = db.exec(stmt).all()
+    result = Modul_services.get_moduls(db)
     return result
 
 @app.get("/modul/{id}", response_model=Modul)
 def get_modul_by_id(id: int, db: Session = Depends(get_db)):
-    stmt = select(Modul).where(Modul.id==id)
-    result = db.exec(stmt).all()
+    result = Modul_services.get_modul_by_id(id, db)
     return result
-
 
 @app.post("/modul", response_model=dict)
 def post_modul(modul: Modul, db: Session = Depends(get_db)):
-    db.add(modul)
-    db.commit()
-    return {"ok msg": "Modul creat correctament"}
+    result = Modul_services.post_modul(modul, db)
+    return result
 
 @app.put("/modul/{id}", response_model=dict)
 def put_modul(id: int, name: str, horesTotals: int, db: Session = Depends(get_db)):
-    stmt = select(Modul).where(Modul.id==id)
-    modul = db.exec(stmt).one()
-    modul.name = name
-    modul.horesTotals = horesTotals
-    db.add(modul)
-    db.commit()
-    return {"ok msg": "Modul actualitzat correctament"}
+    result = Modul_services.put_modul(id, name, horesTotals, db)
+    return result
 
 @app.patch("/modul/name/{id}", response_model=dict)
 def patch_modul_name(id: int, name: str, db: Session = Depends(get_db)):
-    stmt = select(Modul).where(Modul.id==id)
-    modul = db.exec(stmt).one()
-    modul.name = name
-    db.add(modul)
-    db.commit()
-    return {"ok msg": "Nom del Modul canviat correctament"}
+    result = Modul_services.patch_modul_name(id, name, db)
+    return result
 
 @app.patch("/modul/hores/{id}", response_model=dict)
 def patch_modul_hores(id: int, horesTotals: int, db: Session = Depends(get_db)):
-    stmt = select(Modul).where(Modul.id==id)
-    modul = db.exec(stmt).one()
-    modul.horesTotals = horesTotals
-    db.add(modul)
-    db.commit()
-    return {"ok msg": "Hores del Modul canviades correctament"}
+    result = Modul_services.patch_modul_hores(id, horesTotals, db)
+    return result
 
 @app.delete("/modul/{id}", response_model=dict)
 def delete_modul(id: int, db: Session = Depends(get_db)):
-    stmt = select(Modul).where(Modul.id==id)
-    modul = db.exec(stmt).one()
-    db.delete(modul)
-    db.commit()
-    return {"ok msg": "Modul eliminat correctament"}
+    result = Modul_services.delete_modul(id, db)
+    return result
 
 """
     CRUD REGISTRE

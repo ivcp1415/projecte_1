@@ -1,13 +1,15 @@
 from contextlib import asynccontextmanager
 
-from sqlmodel import SQLModel, create_engine, Session, select, delete, update
+from sqlmodel import SQLModel, create_engine, Session, select, delete,
 from dotenv import load_dotenv
 from fastapi import FastAPI, Depends
+
+from projecte_1.API.Models.User import UserRequest, User, UserResponse
+from projecte_1.API.services.user_service import post_user, get_user_by_id, get_alumnes
 from services import Registre_service, register_service
 import os
 
 from starlette.middleware.cors import CORSMiddleware
-from fastapi import FastAPI
 # from models.Product import Product, ProductRequest, ProductResponse, ProductResponsePartial
 
 from client import pubsub
@@ -75,6 +77,82 @@ def get_db():
 """
  AQUI VA EL CRUD DEL USER
 """
+
+## post user
+@app.post("/api/user", response_model=dict)
+def create_user_endpoint(user: UserRequest, db: Session = Depends(get_db)):
+    try:
+        post_user(user, db)
+        return {"msg": "usuari creat correctament"}
+    except Exception:
+        return {"msg": "No s'ha pogut crear usuari"}
+
+## get user by id
+@app.get("/api/user/id}", response_model=UserResponse)
+def get_user_by_id_endpoint(id: int, db: Session = Depends(get_db)):
+    user = get_user_by_id(id, db)
+    return user
+
+## get alumnes
+@app.get("/api/user/alumnes", response_model=list[UserResponse]):
+def get_alumnes_endpoint(db: Session = Depends(get_db)):
+    alumnes = get_alumnes(db)
+    return alumnes
+
+## get professors
+@app.get("/api/user/professors", response_model=list[UserResponse])
+def get_professors(db: Session = Depends(get_db)):
+    # stmt
+    stmt = select(User).where(User.tipus == "professor")
+    ## load
+    result = db.exec(stmt).all()
+
+    ## validate
+    professors = []
+    for professor in result:
+        try:
+            professor_val = UserResponse.model_validate(professor)
+            professors.append(professor_val)
+        except ValueError:
+            continue
+
+    # return result
+    return professors
+
+## update user
+@app.put("/api/user/{id}", response_model=dict)
+def update_user_by_id(id: int, user: UserRequest, db: Session = Depends(get_db)):
+    ## stmt
+    stmt = update(User).where(User.id == id).values(nuid = user.nuid,
+                                                    name = user.name,
+                                                    cognoms = user.cognoms,
+                                                    curs = user.curs,
+                                                    email = user.email,
+                                                    DNI = user.DNI,
+                                                    tipus = user.tipus
+    )
+
+    ##
+    result = db.exec(stmt)
+    db.commit()
+
+    return {"msg": "update successful"}
+
+## get by name
+@app.get("/api/user/{name}", response_model=list[UserResponse])
+def get_user_by_name(name: str, db: Session = Depends(get_db)):
+    ## stmt
+    stmt = select(User).where(User.name == name)
+
+    ## load
+    result = db.exec(stmt).all()
+
+    return result
+
+## delete
+@app.delete("/api/user/{id}")
+def delete_user(id: int, db: Session = Depends(get_db)):
+
 
 
 """

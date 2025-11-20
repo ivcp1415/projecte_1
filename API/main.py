@@ -1,18 +1,19 @@
 from contextlib import asynccontextmanager
 
-from sqlmodel import SQLModel, create_engine, Session, select, delete,
+from sqlalchemy import update
+from sqlmodel import SQLModel, create_engine, Session, select, delete
 from dotenv import load_dotenv
 from fastapi import FastAPI, Depends
 
-from projecte_1.API.Models.User import UserRequest, User, UserResponse
-from projecte_1.API.services.user_service import post_user, get_user_by_id, get_alumnes
+from Models.User import UserRequest, User, UserResponse
+from services.user_service import create_user, get_user_by_id, get_alumnes
 from services import Registre_service, register_service
 import os
 
 from starlette.middleware.cors import CORSMiddleware
 # from models.Product import Product, ProductRequest, ProductResponse, ProductResponsePartial
 
-from client import pubsub
+from ..client import pubsub
 
 
 # 👇 AFEGIR LIFESPAN PER GESTIONAR LA CONNEXIÓ IOT
@@ -82,7 +83,7 @@ def get_db():
 @app.post("/api/user", response_model=dict)
 def create_user_endpoint(user: UserRequest, db: Session = Depends(get_db)):
     try:
-        post_user(user, db)
+        create_user(user, db)
         return {"msg": "usuari creat correctament"}
     except Exception:
         return {"msg": "No s'ha pogut crear usuari"}
@@ -94,7 +95,7 @@ def get_user_by_id_endpoint(id: int, db: Session = Depends(get_db)):
     return user
 
 ## get alumnes
-@app.get("/api/user/alumnes", response_model=list[UserResponse]):
+@app.get("/api/user/alumnes", response_model=list[UserResponse])
 def get_alumnes_endpoint(db: Session = Depends(get_db)):
     alumnes = get_alumnes(db)
     return alumnes
@@ -150,13 +151,21 @@ def get_user_by_name(name: str, db: Session = Depends(get_db)):
     return result
 
 ## delete
-@app.delete("/api/user/{id}")
+@app.delete("/api/user/{id}", response_model=dict)
 def delete_user(id: int, db: Session = Depends(get_db)):
+    stmt = select(User).where(User.tipus == "professor")
 
+    user = db.exec(stmt).first()
+
+    db.delete(user)
+
+    db.commit()
+
+    return {"msg": f"user {user} deleted successfully"}
 
 
 """
-    CRUD MODUL
+CRUD MODUL
 """
 
 

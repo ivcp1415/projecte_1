@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 
 from sqlalchemy import update
-from sqlmodel import SQLModel, create_engine, Session, select, delete
+from sqlmodel import SQLModel, create_engine, Session, select, delete, update
 from dotenv import load_dotenv
 from fastapi import FastAPI, Depends
 

@@ -182,14 +182,9 @@ CRUD MODUL
     CRUD REGISTRE
 """
 
-@app.get("/api/registre/alumne/{id}", response_model=list[dict])
+@app.get("/api/registre/usuari/{id}", response_model=list[dict])
 async def read_registre_by_id(id: int, db: Session = Depends(get_db)):
-    result = Registre_service.get_registres_by_id_alumne(id, db)
-    return result
-
-@app.get("/api/registre/professor/{id}", response_model=list[dict])
-async def read_registre_by_professor_id(id: int, db: Session = Depends(get_db)):
-    result = Registre_service.get_registres_by_id_professor(id, db)
+    result = Registre_service.get_registres_by_id_usuari(id, db)
     return result
 
 @app.get("/api/registre/modul/{id}", response_model=list[dict])

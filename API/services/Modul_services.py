@@ -1,6 +1,6 @@
 from sqlmodel import select
 
-from API.Models.Modul import Modul
+from ..Models.Modul import Modul
 
 
 def get_moduls(db):

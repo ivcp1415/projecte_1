@@ -1,8 +1,6 @@
-from fastapi import Depends
 from sqlmodel import Session, select
 
-from models.User import UserRequest, User, UserResponse
-from projecte_1.API.main import get_db
+from ..Models.User import UserRequest, User, UserResponse
 
 
 def create_user(user: UserRequest, db: Session):

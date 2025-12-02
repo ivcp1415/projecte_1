@@ -1,6 +1,6 @@
 from sqlmodel import Session, select
 from datetime import datetime, date
-from models import Usuari, Registre, Acces, Alumne, Professor
+from ..Models import User, Registre
 import logging
 
 logger = logging.getLogger(__name__)
@@ -19,7 +19,7 @@ class RegistreService:
             with Session(self.engine) as db:
                 # Find user by tag_id
                 user = db.exec(
-                    select(Usuari).where(Usuari.tag_id == nfc_data['tag_id'])
+                    select(User).where(User.nuid == nfc_data['tag_id'])
                 ).first()
 
                 if not user:
@@ -56,7 +56,7 @@ class RegistreService:
     #     ).first()
     #     return access is not None
 
-    def _create_registre(self, db: Session, user: Usuari, nfc_data: dict) -> Registre:
+    def _create_registre(self, db: Session, user: User, nfc_data: dict) -> Registre:
         """Create a Registre object from NFC data"""
         current_time = datetime.now()
 
@@ -74,7 +74,7 @@ class RegistreService:
         )
 
 
-    def _get_user_type(self, db: Session, user_id: int) -> tuple:
+    #def _get_user_type(self, db: Session, user_id: int) -> tuple:
         """Determine if user is alumne or professor"""
         alumne = db.exec(select(Alumne).where(Alumne.id == user_id)).first()
         professor = db.exec(select(Professor).where(Professor.id == user_id)).first()
@@ -84,10 +84,10 @@ class RegistreService:
 
         return id_alumne, id_professor
 
-    def get_user_by_tag(self, tag_id: str) -> Usuari | None:
+    def get_user_by_tag(self, tag_id: str) -> User:
         """Get user by NFC tag ID"""
         with Session(self.engine) as db:
-            return db.exec(select(Usuari).where(Usuari.tag_id == tag_id)).first()
+            return db.exec(select(User).where(User.tag_id == tag_id)).first()
 
     def get_today_registres(self, user_id: int) -> list:
         """Get today's registrations for a user"""

@@ -1,45 +1,60 @@
 from contextlib import asynccontextmanager
-
-from sqlalchemy import update
-from sqlmodel import SQLModel, create_engine, Session, select, delete, update
+from sqlmodel import SQLModel, create_engine, Session, select, update
 from dotenv import load_dotenv
 from fastapi import FastAPI, Depends
-
-from Models.User import UserRequest, User, UserResponse
-from services.user_service import create_user, get_user_by_id, get_alumnes
-from services import Registre_service, register_service
+from API.Models.User import UserRequest, User, UserResponse
+from API.services.user_service import create_user, get_user_by_id, get_alumnes
+from API.services import Registre_service, register_service
 import os
-
 from starlette.middleware.cors import CORSMiddleware
-# from models.Product import Product, ProductRequest, ProductResponse, ProductResponsePartial
 
-from ..client import pubsub
+# 👇 FIXED IMPORT - use absolute import
+from pubsub import create_iot_client
+
+# Load environment first
+load_dotenv(dotenv_path=".env")
+URL = os.getenv("DATABASE_URL")
+engine = create_engine(URL)
+
+# Global variables
+registre_service = None
+iot_client = None
 
 
-# 👇 AFEGIR LIFESPAN PER GESTIONAR LA CONNEXIÓ IOT
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global registre_service, iot_client
 
-    # Startup - Inicialitzar i connectar
-    registre_service = register_service.RegistreService(engine)
-    iot_client = pubsub.create_iot_client(registre_service)
+    # Startup - Initialize database first
+    print("🔄 Creating database tables...")
+    SQLModel.metadata.create_all(engine)
 
-    print("🔄 Connectant a AWS IoT...")
-    iot_client.connect()  # 👈 AQUESTA ÉS LA LÍNIA MÉS IMPORTANT!
-    print("✅ Connectat a AWS IoT Core")
+    # Then initialize services
+    print("🔄 Initializing services...")
+    registre_service = register_service.RegistreService(engine)
+
+    # Finally connect IoT client
+    print("🔄 Connecting to AWS IoT...")
+    iot_client = create_iot_client(registre_service)
+
+    try:
+        iot_client.connect()
+        print("✅ Connected to AWS IoT Core")
+    except Exception as e:
+        print(f"❌ Failed to connect to AWS IoT: {e}")
+        iot_client = None
 
     yield
 
-    # Shutdown - Desconnectar
-    print("🔌 Desconnectant de AWS IoT...")
-    iot_client.disconnect()
-    print("✅ Desconnectat de AWS IoT Core")
+    # Shutdown
+    if iot_client:
+        print("🔌 Disconnecting from AWS IoT...")
+        iot_client.disconnect()
+        print("✅ Disconnected from AWS IoT Core")
 
 
 # 👇 PASSAR EL LIFESPAN A FASTAPI
 app = FastAPI(lifespan=lifespan)
-
 
 """
     Addition of CORS for being able to load server resources from browser
@@ -52,27 +67,21 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
-# load environment variable
-load_dotenv(dotenv_path=".env")
-# configure db connection by retrieving .env data to create a connection object
-URL = os.getenv("DATABASE_URL")
-engine = create_engine(URL)
-
-# create tables into db by migrating the objects
-SQLModel.metadata.create_all(engine)
-
-
-
 """
     This function creates returns db object to work with session-
     when finished, db session is closed. 
 """
+
+
 def get_db():
     db = Session(engine)
     try:
         yield db
     finally:
         db.close()
+
+
+# ... REST OF YOUR ROUTES REMAIN THE SAME ...
 
 
 """

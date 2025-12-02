@@ -7,7 +7,7 @@ import threading
 import time
 import uuid
 import json
-from config import config
+import config
 
 
 class IoTClient:
@@ -33,6 +33,7 @@ class IoTClient:
         if self.registre_service:
             try:
                 nfc_data = json.loads(message)
+                print(nfc_data)
                 success = self.registre_service.process_nfc_scan(nfc_data)
                 if success:
                     print("✅ Registre creat automàticament")
@@ -69,7 +70,7 @@ class IoTClient:
             lifecycle_connection_failure.exception))
 
     # Callback for the lifecycle event Disconnection
-    def on_lifecycle_disconnection(self, lifecycle_disconnect_data: mqtt5.LifecycleDisconnectionData):
+    def on_lifecycle_disconnection(self, lifecycle_disconnect_data: mqtt5.LifecycleDisconnectData):
         print("Lifecycle Disconnected with reason code:{}".format(
             lifecycle_disconnect_data.disconnect_packet.reason_code if lifecycle_disconnect_data.disconnect_packet else "None"))
 

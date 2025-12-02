@@ -1,5 +1,5 @@
 from sqlmodel import Session, select
-from models.Registre import Registre
+from ..Models.Registre import Registre
 
 def get_registres_by_id_alumne(id: int, db: Session):
 	statement = select(Registre).where(Registre.id_alumne == id)

@@ -13,6 +13,11 @@ def get_modul_by_id(id, db):
     result = db.exec(stmt).all()
     return result
 
+def get_modul_by_hora(data, db):
+    stmt = select(Modul).where(Modul.hores_classe.__contains__(data))
+    result = db.exec(stmt).one()
+    return result
+
 def post_modul(modul, db):
     db.add(modul)
     db.commit()

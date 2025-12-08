@@ -2,9 +2,9 @@
 __init__.py
 .ven
 .idea
-AmazonRootCA1.pem
-d6d48a76c5a6419ed8f0f14d7cb39fd7d9fc7930e79bc59803a6009a55c54e7f-certificate.pem.crt
-d6d48a76c5a6419ed8f0f14d7cb39fd7d9fc7930e79bc59803a6009a55c54e7f-private.pem.key
-d6d48a76c5a6419ed8f0f14d7cb39fd7d9fc7930e79bc59803a6009a55c54e7f-public.pem.key
+certificates/AmazonRootCA1.pem
+certificates/d6d48a76c5a6419ed8f0f14d7cb39fd7d9fc7930e79bc59803a6009a55c54e7f-certificate.pem.crt
+certificates/d6d48a76c5a6419ed8f0f14d7cb39fd7d9fc7930e79bc59803a6009a55c54e7f-private.pem.key
+certificates/d6d48a76c5a6419ed8f0f14d7cb39fd7d9fc7930e79bc59803a6009a55c54e7f-public.pem.key
 .env
 API/.env

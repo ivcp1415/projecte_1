@@ -1,20 +1,16 @@
 from contextlib import asynccontextmanager
-from sqlmodel import SQLModel, create_engine, Session, select, update
-from dotenv import load_dotenv
+from sqlmodel import SQLModel, Session, select, update
 from fastapi import FastAPI, Depends
 from API.Models.User import UserRequest, User, UserResponse
-from API.services.user_service import create_user, get_user_by_id, get_alumnes
-from API.services import Registre_service, register_service
-import os
+from API.services.user_service import create_user, get_user_by_id, get_users
+from API.services import Registre_service, pubsub_service, Modul_services
 from starlette.middleware.cors import CORSMiddleware
+from API.Models.Modul import Modul
+
 
 # 👇 FIXED IMPORT - use absolute import
-from pubsub import create_iot_client
-
-# Load environment first
-load_dotenv(dotenv_path=".env")
-URL = os.getenv("DATABASE_URL")
-engine = create_engine(URL)
+from projecte_1.client_iot.pubsub import create_iot_client
+from db import engine, get_db
 
 # Global variables
 registre_service = None
@@ -31,9 +27,9 @@ async def lifespan(app: FastAPI):
 
     # Then initialize services
     print("🔄 Initializing services...")
-    registre_service = register_service.RegistreService(engine)
+    registre_service = pubsub_service.RegistreService(engine)
 
-    # Finally connect IoT client
+    # Finally connect IoT client_iot
     print("🔄 Connecting to AWS IoT...")
     iot_client = create_iot_client(registre_service)
 
@@ -72,13 +68,6 @@ app.add_middleware(
     when finished, db session is closed. 
 """
 
-
-def get_db():
-    db = Session(engine)
-    try:
-        yield db
-    finally:
-        db.close()
 
 
 # ... REST OF YOUR ROUTES REMAIN THE SAME ...
@@ -173,9 +162,47 @@ def delete_user(id: int, db: Session = Depends(get_db)):
     return {"msg": f"user {user} deleted successfully"}
 
 
+@app.get("/api/users")
+def get_users(db: Session = Depends(get_db)):
+    return get_users
 """
 CRUD MODUL
 """
+@app.get("/moduls", response_model=list[Modul])
+def get_moduls(db: Session = Depends(get_db)):
+    result = Modul_services.get_moduls(db)
+    return result
+
+@app.get("/modul/{id}", response_model=Modul)
+def get_modul_by_id(id: int, db: Session = Depends(get_db)):
+    result = Modul_services.get_modul_by_id(id, db)
+    return result
+
+@app.post("/modul", response_model=dict)
+def post_modul(modul: Modul, db: Session = Depends(get_db)):
+    result = Modul_services.post_modul(modul, db)
+    return result
+
+@app.put("/modul/{id}", response_model=dict)
+def put_modul(id: int, name: str, horesTotals: int, db: Session = Depends(get_db)):
+    result = Modul_services.put_modul(id, name, horesTotals, db)
+    return result
+
+@app.patch("/modul/name/{id}", response_model=dict)
+def patch_modul_name(id: int, name: str, db: Session = Depends(get_db)):
+    result = Modul_services.patch_modul_name(id, name, db)
+    return result
+
+@app.patch("/modul/hores/{id}", response_model=dict)
+def patch_modul_hores(id: int, horesTotals: int, db: Session = Depends(get_db)):
+    result = Modul_services.patch_modul_hores(id, horesTotals, db)
+    return result
+
+@app.delete("/modul/{id}", response_model=dict)
+def delete_modul(id: int, db: Session = Depends(get_db)):
+    result = Modul_services.delete_modul(id, db)
+    return result
+
 
 
 """

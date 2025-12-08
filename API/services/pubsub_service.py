@@ -98,3 +98,4 @@ class RegistreService:
                 Registre.dia == today
             ).order_by(Registre.hora.desc())
             return db.exec(statement).all()
+

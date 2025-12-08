@@ -7,11 +7,15 @@ def create_user(user: UserRequest, db: Session):
     """
         post user to database
     """
+    print("1")
+
     # sql stmt
     user_val = User.model_validate(user)
     db.add(user_val)
+    print("2")
     ##
     db.commit()
+
 
 def get_user_by_id(id: int, db):
     """
@@ -25,6 +29,18 @@ def get_user_by_id(id: int, db):
 
     ## validate result
     return UserResponse.model_validate(result)
+
+def get_user_by_nuid(nuid: int, db):
+    """
+        get user by nuid
+    """
+    ## stmt
+    smt = select(User).where(User.nuid == nuid)
+    ## load into buffer
+    result = db.exec(smt)
+
+    ## validate result
+    return result
 
 def get_alumnes(db: Session):
     """
@@ -66,3 +82,15 @@ def get_professors(db: Session):
 
     ## return result
     return alumnes
+
+def get_users(db: Session):
+    """
+        returns a list of users of type "professor"
+    """
+   # stmt
+    stmt = select(User)
+    ## load
+    result = db.exec(stmt).all()
+    print(result)
+    ## return result
+    return result

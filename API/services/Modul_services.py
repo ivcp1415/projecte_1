@@ -1,4 +1,4 @@
-from sqlmodel import select
+from sqlmodel import select, any_
 
 from ..Models.Modul import Modul
 
@@ -10,11 +10,13 @@ def get_moduls(db):
 
 def get_modul_by_id(id, db):
     stmt = select(Modul).where(Modul.id==id)
-    result = db.exec(stmt).all()
-    return result
+    result = db.exec(stmt).first()
+    return Modul.model_validate(result) if result else None
 
 def get_modul_by_hora(data, db):
-    stmt = select(Modul).where(Modul.hores_classe.__contains__(data))
+    stmt = select(Modul).where(
+        any_(Modul.hores_classe) == data
+    )
     result = db.exec(stmt).one()
     return result
 

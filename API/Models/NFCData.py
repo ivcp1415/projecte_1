@@ -8,7 +8,6 @@ from sqlmodel import SQLModel, Field
 
 class NFCData(SQLModel, table=True):
     tag_id: str | None = Field(default= None, primary_key=True)
-    device_id: str
     timestamp: float
 
 

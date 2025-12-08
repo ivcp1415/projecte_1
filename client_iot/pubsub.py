@@ -8,6 +8,10 @@ import time
 import uuid
 import json
 import config
+from API.Models.NFCData import NFCData
+from fastapi import Depends
+from db import get_session
+from API.services.Registre_service import create_registre_from_NFC
 
 
 class IoTClient:
@@ -20,8 +24,7 @@ class IoTClient:
         self.client_id = f"fastapi-iot-{uuid.uuid4().hex[:8]}"
 
         # Configuració
-        self.TIMEOUT = 10000
-        self.message_topic = "nfc/tags"
+        self.TIMEOUT = 10000        self.message_topic = "nfc/tags"
 
     # Callback quan es rep un missatge
     def on_publish_received(self, publish_packet_data):
@@ -34,9 +37,18 @@ class IoTClient:
             try:
                 nfc_data = json.loads(message)
                 print(nfc_data)
-                success = self.registre_service.process_nfc_scan(nfc_data)
-                if success:
-                    print("✅ Registre creat automàticament")
+
+                # create tag object
+                tag = NFCData(
+                    tag_id = nfc_data.get("tagId"),
+                    timestamp = nfc_data.get("timestamp")
+                )
+
+                # get db_session
+                db = get_session()
+                registre_entry = create_registre_from_NFC(tag, db)
+                if registre_entry:
+                    print(f"✅ Registre {registre_entry} per alumne {registre_entry.id_usuari} creat automàticament")
                 else:
                     print("❌ Error creant el registre")
             except json.JSONDecodeError:
@@ -55,7 +67,7 @@ class IoTClient:
     # Callback for lifecycle event Attempting Connect
     def on_lifecycle_attempting_connect(self, lifecycle_attempting_connect_data: mqtt5.LifecycleAttemptingConnectData):
         print(
-            f"Lifecycle Connection Attempt\nConnecting to endpoint: '{config.AWS_IOT_ENDPOINT}' with client ID '{self.client_id}'")
+            f"Lifecycle Connection Attempt\nConnecting to endpoint: '{config.AWS_IOT_ENDPOINT}' with client_iot ID '{self.client_id}'")
 
     # Callback for the lifecycle event Connection Success
     def on_lifecycle_connection_success(self, lifecycle_connect_success_data: mqtt5.LifecycleConnectSuccessData):
@@ -88,7 +100,7 @@ class IoTClient:
         if config.AWS_CERT_CA:
             print(f"Using CA file: {config.AWS_CERT_CA}")
 
-        # Create MQTT5 client
+        # Create MQTT5 client_iot
         print("==== Creating MQTT5 Client ====\n")
         self.client = mqtt5_client_builder.mtls_from_path(
             endpoint=config.AWS_IOT_ENDPOINT,
@@ -103,8 +115,8 @@ class IoTClient:
             client_id=self.client_id,
             ca_filepath=config.AWS_CERT_CA)
 
-        # Start the client
-        print("==== Starting client ====")
+        # Start the client_iot
+        print("==== Starting client_iot ====")
         self.client.start()
 
         # Wait for connection
@@ -144,7 +156,7 @@ class IoTClient:
         return publish_completion_data
 
 
-# Funció per crear el client (per usar amb FastAPI)
+# Funció per crear el client_iot (per usar amb FastAPI)
 def create_iot_client(registre_service=None):
     return IoTClient(registre_service)
 
@@ -157,12 +169,12 @@ if __name__ == '__main__':
     try:
         client.connect()
 
-        # Mantenir el client connectat
+        # Mantenir el client_iot connectat
         print("🚀 Client connectat. Prem Ctrl+C per sortir.")
         while True:
             time.sleep(1)
 
     except KeyboardInterrupt:
-        print("\n🛑 Aturant client...")
+        print("\n🛑 Aturant client_iot...")
     finally:
         client.disconnect()
